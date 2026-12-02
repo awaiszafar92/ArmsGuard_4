@@ -1,0 +1,83 @@
+@model IReadOnlyList<ARMSGUARD.Models.SavedWeaponSessionItem>
+@{
+    ViewData["Title"] = "Saved Reference List";
+}
+<section class="page-hero page-hero-compact">
+    <div class="container">
+        <p class="eyebrow">SESSION REFERENCE LIST</p>
+        <h1>Saved weapons</h1>
+        <p>Items you bookmark while browsing are kept in your ASP.NET Core session until cleared or your session expires.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container">
+        @if (TempData["SessionMessage"] is string sessionMessage)
+        {
+            <div class="alert alert-info mb-4" role="status">@sessionMessage</div>
+        }
+        @if (TempData["EnquiryMessage"] is string enquiryMessage)
+        {
+            <div class="alert alert-success mb-4" role="status">@enquiryMessage</div>
+        }
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <p class="muted-copy mb-0">
+                <strong>@Model.Count</strong> saved @(Model.Count == 1 ? "item" : "items") in your current session.
+            </p>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-navy btn-sm" asp-controller="Weapon" asp-action="Catalog">Browse catalog</a>
+                @if (Model.Count > 0)
+                {
+                    <form asp-controller="Weapon" asp-action="ClearSaved" method="post">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Clear all saved</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state">
+                <p class="mb-3">Your session reference list is currently empty.</p>
+                <a class="btn btn-navy" asp-controller="Weapon" asp-action="Catalog">Explore weapons catalog</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="catalog-card">
+                            <img src="@item.ImagePath" alt="Illustration for @item.Name" />
+                            <div class="catalog-card-body">
+                                <span class="category-label">@item.Category</span>
+                                <h2>@item.Name</h2>
+                                <p>@item.Manufacturer &middot; Saved @item.SavedAtUtc.ToLocalTime().ToString("g")</p>
+                                <div class="card-actions">
+                                    <a class="btn btn-outline-navy" asp-controller="Weapon" asp-action="Details" asp-route-id="@item.Id">View details</a>
+                                    @if (User.Identity?.IsAuthenticated == true)
+                                    {
+                                        <form asp-controller="Marketplace" asp-action="CreateEnquiry" method="post">
+                                            <input type="hidden" name="itemName" value="@item.Name" />
+                                            <input type="hidden" name="returnUrl" value="/Weapon/Saved" />
+                                            <button type="submit" class="btn btn-gold">Enquire</button>
+                                        </form>
+                                    }
+                                    <form asp-controller="Weapon" asp-action="RemoveSaved" method="post">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-outline-danger">Remove</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="mt-5">
+            <vc:recently-viewed-weapons max-items="4" />
+        </div>
+    </div>
+</section>

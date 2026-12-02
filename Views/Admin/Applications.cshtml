@@ -1,0 +1,132 @@
+@{
+    ViewData["Title"] = "Licensing Management";
+    ViewData["PageSubtitle"] = "Demonstration review queue illustrating informational licensing guidance workflows.";
+    Layout = "_AdminLayout";
+}
+
+@section HeaderActions {
+    <a class="btn btn-sm btn-outline-secondary" asp-controller="Licensing" asp-action="Apply"><i class="bi bi-file-earmark-text me-1"></i>Public Apply Form</a>
+    <a class="btn btn-sm btn-outline-primary" asp-controller="Licensing" asp-action="Tracking"><i class="bi bi-search me-1"></i>Public Tracking</a>
+}
+
+<div class="callout callout-warning mb-4">
+    <h5 class="mb-1"><i class="bi bi-info-circle-fill me-2"></i>Demonstration Workflow Only</h5>
+    <p class="mb-0 small">Records below are illustrative sample entries matching the public tracking demonstration. ArmsGuard does not issue government licenses or store sensitive identity documents.</p>
+</div>
+
+<div class="card card-outline card-primary">
+    <div class="card-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
+            <h3 class="card-title mb-0"><i class="bi bi-file-earmark-check-fill me-2"></i>Licensing Information Review Queue</h3>
+            <input class="form-control form-control-sm table-search" type="search" placeholder="Search applications..." data-table-search="applicationsTable" aria-label="Search applications" />
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0" id="applicationsTable">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Applicant</th>
+                        <th>Category</th>
+                        <th>Submitted</th>
+                        <th>Preview Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">AG-2026-1048</td>
+                        <td>Jordan Lee</td>
+                        <td>General information</td>
+                        <td class="text-body-secondary small">May 18, 2026</td>
+                        <td>
+                            <select class="form-select form-select-sm status-select" aria-label="Status for AG-2026-1048">
+                                <option selected>Submitted</option>
+                                <option>Under Review</option>
+                                <option>Further Information Required</option>
+                                <option>Approved for Further Processing</option>
+                                <option>Rejected</option>
+                            </select>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary" data-view-record="AG-2026-1048" data-details="General information request. Sample record; no personal documents are stored.">Inspect</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">AG-2026-1052</td>
+                        <td>Casey Morgan</td>
+                        <td>Sporting use information</td>
+                        <td class="text-body-secondary small">May 17, 2026</td>
+                        <td>
+                            <select class="form-select form-select-sm status-select" aria-label="Status for AG-2026-1052">
+                                <option>Submitted</option>
+                                <option selected>Under Review</option>
+                                <option>Further Information Required</option>
+                                <option>Approved for Further Processing</option>
+                                <option>Rejected</option>
+                            </select>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary" data-view-record="AG-2026-1052" data-details="Sporting use information request. Sample record; status changes are temporary.">Inspect</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">AG-2026-1061</td>
+                        <td>Riley Patel</td>
+                        <td>Renewal information</td>
+                        <td class="text-body-secondary small">May 15, 2026</td>
+                        <td>
+                            <select class="form-select form-select-sm status-select" aria-label="Status for AG-2026-1061">
+                                <option>Submitted</option>
+                                <option>Under Review</option>
+                                <option selected>Further Information Required</option>
+                                <option>Approved for Further Processing</option>
+                                <option>Rejected</option>
+                            </select>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary" data-view-record="AG-2026-1061" data-details="Renewal information request. Sample record with no real applicant data.">Inspect</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">AG-2026-1074</td>
+                        <td>Avery Chen</td>
+                        <td>Historical item information</td>
+                        <td class="text-body-secondary small">May 12, 2026</td>
+                        <td>
+                            <select class="form-select form-select-sm status-select" aria-label="Status for AG-2026-1074">
+                                <option>Submitted</option>
+                                <option>Under Review</option>
+                                <option>Further Information Required</option>
+                                <option selected>Approved for Further Processing</option>
+                                <option>Rejected</option>
+                            </select>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary" data-view-record="AG-2026-1074" data-details="Historical item information inquiry. Demonstration record only.">Inspect</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="px-3 pb-3">
+            <div class="form-feedback" id="adminFeedback" role="status" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="recordModal" tabindex="-1" aria-labelledby="recordModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="recordModalTitle">Sample record</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="recordModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ag-navy" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

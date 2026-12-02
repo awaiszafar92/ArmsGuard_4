@@ -1,0 +1,122 @@
+@model ARMSGUARD.Models.MarketplaceIndexViewModel
+@{
+	ViewData["Title"] = "Marketplace information";
+}
+<section class="page-hero page-hero-compact">
+	<div class="container">
+		<p class="eyebrow">INFORMATION ONLY</p>
+		<h1>Marketplace enquiries</h1>
+		<p>Submit an information request for administrative review. No sales or transactions are available.</p>
+	</div>
+</section>
+<section class="section-space">
+	<div class="container">
+		<div class="notice-bar mb-4">No sales, payments, delivery, ownership transfer, or transaction processing is available on ArmsGuard.</div>
+		@if (TempData["EnquiryMessage"] is string enquiryMessage)
+		{
+			<div class="alert alert-success" role="status">@enquiryMessage</div>
+		}
+		@if (TempData["SessionMessage"] is string sessionMessage)
+		{
+			<div class="alert alert-info" role="status">@sessionMessage</div>
+		}
+
+		<div class="catalog-toolbar">
+			<div class="search-wrap">
+				<label class="visually-hidden" for="marketSearch">Search listings</label>
+				<input id="marketSearch" class="form-control" type="search" placeholder="Search listings by name or manufacturer" />
+			</div>
+			<select class="form-select" id="marketCategory" aria-label="Filter listings">
+				<option value="">All categories</option>
+				@foreach (var category in Model.Categories)
+				{
+					<option value="@category">@category</option>
+				}
+			</select>
+		</div>
+
+		<div class="row g-4 mt-2" id="marketGrid">
+			@foreach (var weapon in Model.Weapons)
+			{
+				var idText = weapon.WeaponId.ToString();
+				var isSaved = Model.SavedWeaponIds.Contains(idText);
+				<div class="col-md-6 col-lg-4 market-item" data-category="@weapon.Category" data-search="@weapon.Name @weapon.Manufacturer @weapon.Category">
+					<article class="catalog-card">
+						<img src="@weapon.ImagePath" alt="Illustration for @weapon.Name" />
+						<div class="catalog-card-body">
+							<span class="status-pill status-review">Review required</span>
+							<h2>@weapon.Name</h2>
+							<p>@weapon.Manufacturer &middot; @weapon.Category</p>
+							<p>@weapon.Description</p>
+							<div class="card-actions">
+								<a class="btn btn-outline-navy" asp-controller="Weapon" asp-action="Details" asp-route-id="@weapon.WeaponId">View details</a>
+								@if (User.Identity?.IsAuthenticated == true)
+								{
+									<form asp-controller="Marketplace" asp-action="CreateEnquiry" method="post">
+										<input type="hidden" name="itemName" value="@weapon.Name" />
+										<input type="hidden" name="returnUrl" value="/Marketplace" />
+										<button type="submit" class="btn btn-gold">Submit enquiry</button>
+									</form>
+								}
+								else
+								{
+									<a class="btn btn-gold" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Marketplace">Sign in to enquire</a>
+								}
+								<form asp-controller="Weapon" asp-action="ToggleSaved" method="post">
+									<input type="hidden" name="id" value="@weapon.WeaponId" />
+									<input type="hidden" name="returnUrl" value="/Marketplace" />
+									<button type="submit" class="btn @(isSaved ? "btn-navy" : "btn-outline-navy")">@(isSaved ? "Saved ✓" : "Save")</button>
+								</form>
+							</div>
+						</div>
+					</article>
+				</div>
+			}
+			<div class="col-12 d-none" id="marketEmpty">
+				<div class="empty-state">No listings match those filters.</div>
+			</div>
+		</div>
+
+		@if (User.Identity?.IsAuthenticated == true)
+		{
+			<section class="mt-5 pt-4 border-top">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<div>
+						<p class="eyebrow mb-1">YOUR ACCOUNT ACTIVITY</p>
+						<h2 class="h4 mb-0">Your submitted enquiries</h2>
+					</div>
+					<span class="status-pill status-available">@Model.UserEnquiries.Count @(Model.UserEnquiries.Count == 1 ? "record" : "records")</span>
+				</div>
+				@if (Model.UserEnquiries.Count == 0)
+				{
+					<div class="empty-state">You have not submitted any marketplace enquiries yet.</div>
+				}
+				else
+				{
+					<div class="table-responsive border rounded">
+						<table class="table mb-0 align-middle">
+							<thead class="table-light">
+								<tr>
+									<th>Item</th>
+									<th>Submitted</th>
+									<th>Status</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var enquiry in Model.UserEnquiries)
+								{
+									<tr>
+										<td class="fw-semibold">@enquiry.ItemName</td>
+										<td class="text-muted small">@enquiry.CreatedDate.ToLocalTime().ToString("g")</td>
+										<td><span class="status-pill @(enquiry.Status == MarketplaceEnquiryStatuses.Responded ? "status-available" : "status-review")">@enquiry.Status</span></td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
+			</section>
+		}
+	</div>
+</section>
+@section Scripts { <script src="~/js/catalog.js" asp-append-version="true"></script> }

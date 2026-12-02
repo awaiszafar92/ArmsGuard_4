@@ -1,0 +1,157 @@
+@model ARMSGUARD.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["PageSubtitle"] = "Executive overview of weapons, catalog analytics, enquiries, Identity accounts, and active session telemetry.";
+    Layout = "_AdminLayout";
+    var totalWeaponsInChart = Math.Max(Model.CategoryCounts.Values.Sum(), 1);
+    var totalEnquiriesInChart = Math.Max(Model.EnquiryStatusCounts.Values.Sum(), 1);
+}
+
+@section HeaderActions {
+    <a class="btn btn-sm btn-outline-secondary" asp-controller="Admin" asp-action="Catalog"><i class="bi bi-grid-1x2 me-1"></i>Catalog Overview</a>
+    <a class="btn btn-sm btn-ag-navy" asp-controller="Admin" asp-action="Weapons"><i class="bi bi-plus-lg me-1"></i>Manage Weapons</a>
+}
+
+<!-- View Component: AdminLTE Small-Box KPI Cards -->
+<vc:admin-stats />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card card-outline card-primary h-100">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-bar-chart-fill me-2"></i>Weapons by Category</h3>
+                <div class="card-tools">
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Admin" asp-action="Catalog">Catalog section</a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.CategoryCounts.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0">No weapon records available.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var pair in Model.CategoryCounts)
+                        {
+                            var percent = (int)Math.Round(pair.Value * 100.0 / totalWeaponsInChart);
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold">@pair.Key</span>
+                                    <span class="text-body-secondary">@pair.Value (@percent%)</span>
+                                </div>
+                                <div class="progress" role="progressbar" aria-label="@pair.Key" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" style="width: @percent%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card card-outline card-warning h-100">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-pie-chart-fill me-2"></i>Enquiry Status Pipeline</h3>
+                <div class="card-tools">
+                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Admin" asp-action="Enquiries">Manage queue</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var status in MarketplaceEnquiryStatuses.All)
+                    {
+                        var count = Model.EnquiryStatusCounts.TryGetValue(status, out var value) ? value : 0;
+                        var percent = Model.EnquiryStatusCounts.Values.Sum() == 0
+                            ? 0
+                            : (int)Math.Round(count * 100.0 / totalEnquiriesInChart);
+                        var (badgeClass, barClass) = status switch
+                        {
+                            MarketplaceEnquiryStatuses.Submitted => ("text-bg-warning", "bg-warning"),
+                            MarketplaceEnquiryStatuses.UnderReview => ("text-bg-info", "bg-info"),
+                            MarketplaceEnquiryStatuses.Responded => ("text-bg-success", "bg-success"),
+                            _ => ("text-bg-secondary", "bg-secondary")
+                        };
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="badge @badgeClass">@status</span>
+                                <span class="text-body-secondary">@count @(count == 1 ? "enquiry" : "enquiries")</span>
+                            </div>
+                            <div class="progress" role="progressbar" aria-label="@status" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+                                <div class="progress-bar @barClass" style="width: @percent%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- View Component: AdminLTE Recent Enquiries Card -->
+    <div class="col-xl-7">
+        <vc:recent-enquiries count="5" />
+    </div>
+
+    <div class="col-xl-5 d-flex flex-column gap-4">
+        <div class="card card-outline card-secondary">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-clock-history me-2"></i>Latest Weapons</h3>
+                <div class="card-tools">
+                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Admin" asp-action="Weapons">All weapons</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @if (Model.Weapons.Count == 0)
+                    {
+                        <div class="list-group-item text-body-secondary small py-3">No weapons stored yet.</div>
+                    }
+                    else
+                    {
+                        @foreach (var weapon in Model.Weapons)
+                        {
+                            <div class="list-group-item d-flex align-items-center justify-content-between gap-3 py-2">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    <img class="ag-thumb" src="@weapon.ImagePath" alt="@weapon.Name" />
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold text-truncate">@weapon.Name</div>
+                                        <div class="small text-body-secondary text-truncate">@weapon.Manufacturer &middot; @weapon.Category</div>
+                                    </div>
+                                </div>
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Weapon" asp-action="Details" asp-route-id="@weapon.WeaponId">View</a>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.SessionSnapshot is not null)
+        {
+            <div class="card card-outline card-info">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="bi bi-person-badge me-2"></i>Active Admin Session</h3>
+                    <div class="card-tools">
+                        <a class="btn btn-sm btn-outline-info" asp-controller="Admin" asp-action="Settings">Inspect</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0 small">
+                        <dt class="col-5 text-body-secondary">Signed-in user</dt>
+                        <dd class="col-7 fw-semibold text-truncate">@Model.SessionSnapshot.SignedInEmail</dd>
+                        <dt class="col-5 text-body-secondary">Session started</dt>
+                        <dd class="col-7">@(Model.SessionSnapshot.SessionStartedAtUtc?.ToLocalTime().ToString("g") ?? "Current request")</dd>
+                        <dt class="col-5 text-body-secondary">Actions recorded</dt>
+                        <dd class="col-7"><span class="badge text-bg-primary">@Model.SessionSnapshot.ActionsPerformed</span></dd>
+                        <dt class="col-5 text-body-secondary">Browsing session</dt>
+                        <dd class="col-7 mb-0">@Model.SessionSnapshot.SavedWeaponsCount saved &middot; @Model.SessionSnapshot.RecentWeaponsCount viewed</dd>
+                    </dl>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,23 @@
+@model ARMSGUARD.ViewComponents.CatalogSummaryViewModel
+
+@if (Model.Categories.Count == 0)
+{
+    <div class="empty-state">No catalog categories are currently available.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="col-md-6 col-lg-3">
+                <a class="category-card" asp-controller="Weapon" asp-action="Catalog" asp-route-category="@category.Name">
+                    <span class="category-icon">@category.Index.ToString("00")</span>
+                    <h3>@category.Name</h3>
+                    <p class="category-count-pill">@category.Count @(category.Count == 1 ? "record" : "records") in catalog</p>
+                    <span>Filter category &rarr;</span>
+                </a>
+            </div>
+        }
+    </div>
+    <p class="small muted-copy mt-3 mb-0">Live summary powered by <strong>CatalogSummary</strong> View Component &middot; @Model.TotalWeapons total catalog @(Model.TotalWeapons == 1 ? "entry" : "entries").</p>
+}

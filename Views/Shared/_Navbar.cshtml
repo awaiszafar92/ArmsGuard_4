@@ -1,0 +1,17 @@
+<nav class="navbar navbar-expand-lg site-nav">
+	<div class="container">
+		<a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index"><span class="brand-mark">A</span><span>ARMS<span class="brand-accent">GUARD</span><small>INFORMATION &amp; LICENSING</small></span></a>
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavigation" aria-controls="publicNavigation" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+		<div class="collapse navbar-collapse" id="publicNavigation">
+			<ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+				<li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+				<li class="nav-item"><a class="nav-link" asp-controller="Weapon" asp-action="Catalog">Weapons</a></li>
+				<li class="nav-item"><a class="nav-link" asp-controller="Marketplace" asp-action="Index">Marketplace</a></li>
+				<li class="nav-item"><a class="nav-link" asp-controller="Licensing" asp-action="Apply">Licensing</a></li>
+				<li class="nav-item"><a class="nav-link" asp-controller="Licensing" asp-action="Tracking">Track application</a></li>
+				<vc:session-status-badge />
+				<partial name="_LoginPartial" />
+			</ul>
+		</div>
+	</div>
+</nav>

@@ -1,0 +1,124 @@
+@model ARMSGUARD.Models.AdminUsersViewModel
+@{
+    ViewData["Title"] = "User Management";
+    ViewData["PageSubtitle"] = "Manage registered ASP.NET Core Identity accounts, Administrator roles, and lockout controls.";
+    Layout = "_AdminLayout";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="info-box mb-0">
+            <span class="info-box-icon text-bg-primary shadow-sm"><i class="bi bi-people-fill"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Total Accounts</span>
+                <span class="info-box-number">@Model.TotalUsers</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="info-box mb-0">
+            <span class="info-box-icon text-bg-warning shadow-sm"><i class="bi bi-shield-lock-fill"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Administrators</span>
+                <span class="info-box-number">@Model.AdministratorCount</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="info-box mb-0">
+            <span class="info-box-icon text-bg-danger shadow-sm"><i class="bi bi-person-fill-lock"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Locked Accounts</span>
+                <span class="info-box-number">@Model.LockedOutCount</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-outline card-success">
+    <div class="card-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
+            <h3 class="card-title mb-0"><i class="bi bi-people-fill me-2"></i>Registered Identity Accounts (@Model.TotalUsers)</h3>
+            <input class="form-control form-control-sm table-search" type="search" placeholder="Search users by name or email..." data-table-search="usersAdminTable" aria-label="Search users" />
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0" id="usersAdminTable">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Roles</th>
+                        <th>Status</th>
+                        <th class="text-end">Role &amp; Access Controls</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Users.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-body-secondary py-4">No registered users found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var user in Model.Users)
+                        {
+                            var isCurrentUser = string.Equals(user.Id, Model.CurrentUserId, StringComparison.Ordinal);
+                            <tr>
+                                <td class="fw-semibold">
+                                    @user.FullName
+                                    @if (isCurrentUser)
+                                    {
+                                        <span class="badge text-bg-primary ms-1">You</span>
+                                    }
+                                </td>
+                                <td>@user.Email</td>
+                                <td>
+                                    @foreach (var role in user.Roles)
+                                    {
+                                        <span class="badge @(role == ARMSGUARD.Data.IdentityRoles.Administrator ? "text-bg-warning" : "text-bg-secondary") me-1">@role</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.IsLockedOut)
+                                    {
+                                        <span class="badge text-bg-danger">Locked until @user.LockoutEnd?.ToLocalTime().ToString("MMM dd")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-success">Active</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @if (isCurrentUser)
+                                    {
+                                        <span class="small text-body-secondary">Current signed-in admin</span>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-inline-flex gap-2">
+                                            <form asp-controller="Admin" asp-action="ToggleAdminRole" method="post">
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                    @(user.IsAdministrator ? "Revoke Admin" : "Make Admin")
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Admin" asp-action="ToggleUserLockout" method="post">
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <button type="submit" class="btn btn-sm @(user.IsLockedOut ? "btn-outline-success" : "btn-outline-danger")">
+                                                    @(user.IsLockedOut ? "Unlock" : "Lock")
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

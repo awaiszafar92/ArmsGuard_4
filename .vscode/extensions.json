@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "ms-dotnettools.vscode-dotnet-runtime",
+    "muhammad-sammy.csharp",
+    "patcx.vscode-nuget-gallery",
+    "ms-mssql.mssql",
+    "ms-azuretools.vscode-azureresourcegroups",
+    "ms-azuretools.vscode-azureappservice",
+    "ecmel.vscode-html-css",
+    "formulahendry.auto-rename-tag"
+  ]
+}

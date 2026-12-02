@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Weapon information, marketplace and licensing";
+}
+<section class="home-hero">
+    <div class="container hero-content"><p class="eyebrow">A RESPONSIBLE INFORMATION PLATFORM</p><h1>Information for<br /><span>responsible decisions.</span></h1><p>ArmsGuard brings weapon reference information, administrative enquiry workflows, and licensing guidance together in one clear, professional platform.</p><div class="hero-actions"><a class="btn btn-gold" asp-controller="Weapon" asp-action="Catalog">Explore the catalog <span aria-hidden="true">&rarr;</span></a><a class="btn btn-outline-light" asp-controller="Licensing" asp-action="Apply">Licensing information</a></div><div class="hero-disclaimer">Informational demonstration only &middot; Not a seller or licensing authority</div></div>
+    <div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-card"><span class="hero-card-kicker">ARMSGUARD REFERENCE</span><div class="hero-card-symbol">AG</div><span>INFORMATION &middot; SAFETY &middot; PROCESS</span></div><div class="hero-stat"><strong>01</strong><span>Responsible<br />information</span></div></div>
+</section>
+<section class="trust-strip"><div class="container"><span>Built around</span><strong>Clear information</strong><i></i><strong>Responsible processes</strong><i></i><strong>Legal awareness</strong></div></section>
+<section class="section-space">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">EXPLORE THE REFERENCE CATALOG</p>
+                <h2>Information, organized.</h2>
+            </div>
+            <a class="text-link" asp-controller="Weapon" asp-action="Catalog">Browse full catalog <span>&rarr;</span></a>
+        </div>
+        <vc:catalog-summary />
+        <div class="mt-5">
+            <vc:recently-viewed-weapons max-items="4" />
+        </div>
+    </div>
+</section>
+<section class="feature-section"><div class="container"><div class="section-heading"><div><p class="eyebrow">ONE PLATFORM, CLEARER PROCESSES</p><h2>Designed for responsible access.</h2></div><p>Browse live database reference entries, save items to your session reference list, and submit marketplace enquiries for administrative review.</p></div><div class="row g-4"><div class="col-md-4"><article class="feature-card"><span class="feature-number">01 / REFERENCE</span><h3>Weapon information</h3><p>Review database-backed categories and general specifications with safety and legal context.</p><a asp-controller="Weapon" asp-action="Catalog">Explore catalog &rarr;</a></article></div><div class="col-md-4"><article class="feature-card"><span class="feature-number">02 / ENQUIRIES</span><h3>Marketplace enquiries</h3><p>Submit informational enquiries routed directly to the ArmsGuard administrative review console.</p><a asp-controller="Marketplace" asp-action="Index">View marketplace &rarr;</a></article></div><div class="col-md-4"><article class="feature-card"><span class="feature-number">03 / GUIDANCE</span><h3>Licensing information</h3><p>Preview a general information request and sample application tracking statuses.</p><a asp-controller="Licensing" asp-action="Apply">View licensing &rarr;</a></article></div></div></div></section>
+<section class="section-space"><div class="container process-section"><div><p class="eyebrow">HOW ARMSGUARD WORKS</p><h2>A considered path, from information to review.</h2><p>ArmsGuard is designed to make processes easier to understand, while leaving decisions and approvals to the appropriate authorities.</p><a class="btn btn-navy" asp-controller="Licensing" asp-action="Tracking">See sample tracking</a></div><ol class="process-list"><li><span>01</span><div><h3>Explore information</h3><p>Browse general reference records, filter by category, and save items to your session shortlist.</p></div></li><li><span>02</span><div><h3>Submit an enquiry</h3><p>Authenticated members can submit catalog enquiries and track review status.</p></div></li><li><span>03</span><div><h3>Consult official sources</h3><p>Verify laws, eligibility, and licensing with local authorities.</p></div></li></ol></div></section>
+<section class="safety-banner"><div class="container"><div><p class="eyebrow">SAFETY &amp; LEGAL AWARENESS</p><h2>Knowledge starts with responsibility.</h2><p>All content is illustrative. Laws differ by location. This platform does not issue licenses, sell items, or provide legal advice.</p></div><a asp-controller="Licensing" asp-action="Apply" class="btn btn-outline-light">Read licensing information</a></div></section>

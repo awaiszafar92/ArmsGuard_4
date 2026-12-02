@@ -1,0 +1,120 @@
+@model ARMSGUARD.Models.WeaponCatalogViewModel
+@{
+	ViewData["Title"] = "Weapon information catalog";
+}
+<section class="page-hero page-hero-compact">
+	<div class="container">
+		<p class="eyebrow">REFERENCE CATALOG</p>
+		<h1>Weapon information catalog</h1>
+		<p>Explore database-backed reference records. Your active filters and viewed items are preserved automatically in your session.</p>
+	</div>
+</section>
+<section class="section-space">
+	<div class="container">
+		@if (TempData["SessionMessage"] is string sessionMessage)
+		{
+			<div class="alert alert-info mb-4" role="status">@sessionMessage</div>
+		}
+
+		<div class="catalog-toolbar">
+			<div class="search-wrap">
+				<label class="visually-hidden" for="catalogSearch">Search catalog</label>
+				<input id="catalogSearch" class="form-control" type="search" value="@Model.ActiveFilters.Term" placeholder="Search by name, category, or manufacturer" />
+			</div>
+			<select id="categoryFilter" class="form-select" aria-label="Filter by category">
+				<option value="">All categories</option>
+				@foreach (var category in Model.Categories)
+				{
+					if (string.Equals(category, Model.ActiveFilters.Category, StringComparison.OrdinalIgnoreCase))
+					{
+						<option value="@category" selected>@category</option>
+					}
+					else
+					{
+						<option value="@category">@category</option>
+					}
+				}
+			</select>
+			<select id="manufacturerFilter" class="form-select" aria-label="Filter by manufacturer">
+				<option value="">All manufacturers</option>
+				@foreach (var manufacturer in Model.Manufacturers)
+				{
+					if (string.Equals(manufacturer, Model.ActiveFilters.Manufacturer, StringComparison.OrdinalIgnoreCase))
+					{
+						<option value="@manufacturer" selected>@manufacturer</option>
+					}
+					else
+					{
+						<option value="@manufacturer">@manufacturer</option>
+					}
+				}
+			</select>
+		</div>
+
+		@if (Model.ActiveFilters.HasActiveFilters)
+		{
+			<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 p-2 px-3 bg-light border rounded">
+				<span class="small text-muted">
+					Session filters active:
+					@if (!string.IsNullOrWhiteSpace(Model.ActiveFilters.Term)) { <strong class="text-dark ms-1">Search: &ldquo;@Model.ActiveFilters.Term&rdquo;</strong> }
+					@if (!string.IsNullOrWhiteSpace(Model.ActiveFilters.Category)) { <strong class="text-dark ms-1">Category: @Model.ActiveFilters.Category</strong> }
+					@if (!string.IsNullOrWhiteSpace(Model.ActiveFilters.Manufacturer)) { <strong class="text-dark ms-1">Manufacturer: @Model.ActiveFilters.Manufacturer</strong> }
+				</span>
+				<form asp-controller="Weapon" asp-action="ClearFilters" method="post" class="m-0">
+					<button type="submit" class="btn btn-sm btn-outline-navy py-1 px-2">Reset filters</button>
+				</form>
+			</div>
+		}
+
+		<p class="results-count" id="catalogCount" aria-live="polite">@Model.Weapons.Count catalog @(Model.Weapons.Count == 1 ? "record" : "records") shown</p>
+		<div class="row g-4" id="catalogGrid" data-search-url="@Url.Action("Search", "Weapon")">
+			@if (Model.Weapons.Count == 0)
+			{
+				<div class="col-12">
+					<div class="empty-state">No catalog records match those filters. Try another search.</div>
+				</div>
+			}
+			else
+			{
+				@foreach (var weapon in Model.Weapons)
+				{
+					var idText = weapon.WeaponId.ToString();
+					var isSaved = Model.SavedWeaponIds.Contains(idText);
+					<div class="col-md-6 col-lg-4 catalog-item">
+						<article class="catalog-card">
+							<img src="@weapon.ImagePath" alt="Illustration for @weapon.Name" />
+							<div class="catalog-card-body">
+								<div class="d-flex justify-content-between align-items-center gap-2">
+									<span class="category-label">@weapon.Category</span>
+									@if (isSaved)
+									{
+										<span class="status-pill status-available">Saved</span>
+									}
+								</div>
+								<h2>@weapon.Name</h2>
+								<p>@weapon.Manufacturer &middot; @weapon.Category</p>
+								<p>@weapon.Description</p>
+								<div class="card-actions">
+									<a class="btn btn-outline-navy" asp-controller="Weapon" asp-action="Details" asp-route-id="@weapon.WeaponId">View information</a>
+									<form asp-controller="Weapon" asp-action="ToggleSaved" method="post">
+										<input type="hidden" name="id" value="@weapon.WeaponId" />
+										<input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+										<button type="submit" class="btn @(isSaved ? "btn-navy" : "btn-gold")">@(isSaved ? "Saved ✓" : "Save")</button>
+									</form>
+								</div>
+							</div>
+						</article>
+					</div>
+				}
+			}
+		</div>
+		<p class="text-danger mt-3" id="catalogError" role="alert" hidden></p>
+
+		<div class="mt-5">
+			<vc:recently-viewed-weapons max-items="4" show-empty-prompt="true" />
+		</div>
+
+		<p class="notice-bar mt-4">Catalog entries are informational reference records. They are not offers, advice, or confirmation of lawful availability.</p>
+	</div>
+</section>
+@section Scripts { <script src="~/js/catalog.js" asp-append-version="true"></script> }

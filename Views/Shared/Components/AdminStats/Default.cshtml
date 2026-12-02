@@ -1,0 +1,52 @@
+@model ARMSGUARD.ViewComponents.AdminStatsViewModel
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-primary mb-0">
+            <div class="inner">
+                <h3>@Model.TotalWeapons</h3>
+                <p>Weapon Records (@Model.DistinctCategories categories)</p>
+            </div>
+            <i class="small-box-icon bi bi-shield-shaded" aria-hidden="true"></i>
+            <a asp-controller="Admin" asp-action="Weapons" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                Weapon Management <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-warning mb-0">
+            <div class="inner">
+                <h3>@Model.PendingEnquiries</h3>
+                <p>Pending Enquiries (@Model.TotalEnquiries total)</p>
+            </div>
+            <i class="small-box-icon bi bi-chat-left-text-fill" aria-hidden="true"></i>
+            <a asp-controller="Admin" asp-action="Enquiries" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">
+                Review Enquiries <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-success mb-0">
+            <div class="inner">
+                <h3>@Model.TotalUsers</h3>
+                <p>Registered Identity Users</p>
+            </div>
+            <i class="small-box-icon bi bi-people-fill" aria-hidden="true"></i>
+            <a asp-controller="Admin" asp-action="Users" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                User Management <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-info mb-0">
+            <div class="inner">
+                <h3>@Model.AdminActionsThisSession</h3>
+                <p>Session Actions (@Model.LastVisitedSection)</p>
+            </div>
+            <i class="small-box-icon bi bi-activity" aria-hidden="true"></i>
+            <a asp-controller="Admin" asp-action="Settings" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">
+                Session &amp; System <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>

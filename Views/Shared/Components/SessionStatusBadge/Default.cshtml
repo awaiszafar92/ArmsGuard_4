@@ -1,0 +1,8 @@
+@model ARMSGUARD.ViewComponents.SessionStatusBadgeViewModel
+
+<li class="nav-item">
+    <a class="nav-link session-nav-pill" asp-controller="Weapon" asp-action="Saved" title="View items saved in your browser session">
+        <span>Saved</span>
+        <span class="session-count-badge @(Model.SavedCount > 0 ? "has-items" : "")">@Model.SavedCount</span>
+    </a>
+</li>

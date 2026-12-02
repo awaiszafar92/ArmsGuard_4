@@ -1,0 +1,25 @@
+# Visual Studio & .NET build outputs
+.vs/
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+
+# Archives & temporary packages
+*.zip
+*.nupkg
+
+# Local secret / override configs
+appsettings.Local.json
+secrets.json
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db

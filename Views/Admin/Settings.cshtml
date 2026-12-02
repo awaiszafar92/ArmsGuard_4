@@ -1,0 +1,128 @@
+@model ARMSGUARD.Models.AdminSettingsViewModel
+@{
+    ViewData["Title"] = "Session & System";
+    ViewData["PageSubtitle"] = "Inspect live ASP.NET Core Session state, repository architecture, and Microsoft Azure readiness.";
+    Layout = "_AdminLayout";
+}
+
+@section HeaderActions {
+    <a class="btn btn-sm btn-outline-primary" href="/health" target="_blank" rel="noopener"><i class="bi bi-heart-pulse me-1"></i>Check /health</a>
+    <form asp-controller="Admin" asp-action="ResetAdminSession" method="post">
+        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Session</button>
+    </form>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card card-outline card-info h-100">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-activity me-2"></i>ASP.NET Core Session Diagnostics</h3>
+                <div class="card-tools">
+                    <span class="badge text-bg-success">Active</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-body-secondary">Session ID Preview</dt>
+                    <dd class="col-7"><code>@Model.SessionSnapshot.SessionIdPreview</code></dd>
+                    <dt class="col-5 text-body-secondary">Signed-in Email</dt>
+                    <dd class="col-7 fw-semibold">@Model.SessionSnapshot.SignedInEmail</dd>
+                    <dt class="col-5 text-body-secondary">Identity Role</dt>
+                    <dd class="col-7"><span class="badge text-bg-warning">@Model.SessionSnapshot.Role</span></dd>
+                    <dt class="col-5 text-body-secondary">Session Started</dt>
+                    <dd class="col-7">@(Model.SessionSnapshot.SessionStartedAtUtc?.ToLocalTime().ToString("f") ?? "Current request")</dd>
+                    <dt class="col-5 text-body-secondary">Last Visited Section</dt>
+                    <dd class="col-7">@Model.SessionSnapshot.LastVisitedSection</dd>
+                    <dt class="col-5 text-body-secondary">Admin Actions Recorded</dt>
+                    <dd class="col-7"><strong>@Model.SessionSnapshot.ActionsPerformed</strong></dd>
+                    <dt class="col-5 text-body-secondary">Recently Viewed Weapons</dt>
+                    <dd class="col-7">@Model.SessionSnapshot.RecentWeaponsCount item(s)</dd>
+                    <dt class="col-5 text-body-secondary">Saved Reference List</dt>
+                    <dd class="col-7 mb-0">@Model.SessionSnapshot.SavedWeaponsCount item(s)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card card-outline card-primary h-100">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-cloud-check-fill me-2"></i>Microsoft Azure App Service Readiness</h3>
+                <div class="card-tools">
+                    <span class="badge @(Model.EnvironmentName == "Production" ? "text-bg-primary" : "text-bg-info")">@Model.EnvironmentName</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-3 small">
+                    <dt class="col-5 text-body-secondary">Runtime Framework</dt>
+                    <dd class="col-7"><code>@Model.DotNetVersion</code></dd>
+                    <dt class="col-5 text-body-secondary">DefaultConnection</dt>
+                    <dd class="col-7">
+                        <span class="badge @(Model.HasDefaultConnection ? "text-bg-success" : "text-bg-danger")">
+                            @(Model.HasDefaultConnection ? "Configured" : "Missing")
+                        </span>
+                    </dd>
+                    <dt class="col-5 text-body-secondary">SQL Retry-on-Failure</dt>
+                    <dd class="col-7"><span class="badge text-bg-success">Enabled (5 retries)</span></dd>
+                    <dt class="col-5 text-body-secondary">Forwarded Headers</dt>
+                    <dd class="col-7"><span class="badge text-bg-success">Enabled (X-Forwarded-For/Proto)</span></dd>
+                    <dt class="col-5 text-body-secondary">Health Probe</dt>
+                    <dd class="col-7"><a href="/health" target="_blank" rel="noopener"><code>/health</code></a></dd>
+                    <dt class="col-5 text-body-secondary">Database Counts</dt>
+                    <dd class="col-7 mb-0">@Model.WeaponCount weapons &middot; @Model.EnquiryCount enquiries &middot; @Model.UserCount users</dd>
+                </dl>
+                <p class="small text-body-secondary mb-0">
+                    See <code>AZURE_DEPLOYMENT.md</code> in the repository root for Azure Student Account verification and Azure App Service deployment steps.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card card-outline card-secondary">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-diagram-3-fill me-2"></i>50% Milestone Architecture Summary</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Layer</th>
+                                <th>Implementation</th>
+                                <th>Inherits / Extends</th>
+                                <th>Role in ArmsGuard</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold">Generic Repository</td>
+                                <td><code>DapperRepository&lt;TEntity&gt;</code></td>
+                                <td><code>IGenericRepository&lt;TEntity&gt;</code></td>
+                                <td>Parameterized async CRUD (<code>GetAllAsync</code>, <code>GetByIdAsync</code>, <code>AddAsync</code>, <code>UpdateAsync</code>, <code>DeleteAsync</code>)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Weapon Repository</td>
+                                <td><code>WeaponRepository</code></td>
+                                <td><code>DapperRepository&lt;Weapon&gt;</code>, <code>IWeaponRepository</code></td>
+                                <td>SQL search, distinct categories/manufacturers, category counts, recent weapons</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Enquiry Repository</td>
+                                <td><code>MarketplaceEnquiryRepository</code></td>
+                                <td><code>DapperRepository&lt;MarketplaceEnquiry&gt;</code>, <code>IMarketplaceEnquiryRepository</code></td>
+                                <td>Requester lookup, status filtering, pending counts, recent enquiry feed</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">AdminLTE 4 Template</td>
+                                <td><code>wwwroot/lib/adminlte</code> (v4.10.4) + <code>_AdminLayout.cshtml</code></td>
+                                <td>Admin section only</td>
+                                <td>Sidebar, header, footer, Dashboard, Weapon, Catalog, Enquiries, Licensing, User, Session sections</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

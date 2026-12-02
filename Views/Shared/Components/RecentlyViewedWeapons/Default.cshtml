@@ -1,0 +1,38 @@
+@model ARMSGUARD.ViewComponents.RecentlyViewedWeaponsViewModel
+
+@if (Model.Items.Count > 0)
+{
+    <section class="recent-session-strip" aria-label="Recently viewed weapons">
+        <div class="recent-strip-header">
+            <div>
+                <p class="eyebrow mb-1">YOUR SESSION HISTORY</p>
+                <h2 class="h4 mb-0">Recently viewed weapons</h2>
+            </div>
+            <form asp-controller="Weapon" asp-action="ClearRecentHistory" method="post">
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                <button type="submit" class="btn btn-sm btn-outline-navy">Clear history</button>
+            </form>
+        </div>
+        <div class="row g-3 mt-1">
+            @foreach (var item in Model.Items)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <a class="recent-weapon-card" asp-controller="Weapon" asp-action="Details" asp-route-id="@item.Id">
+                        <img src="@item.ImagePath" alt="Illustration for @item.Name" />
+                        <div class="recent-weapon-meta">
+                            <span class="category-label">@item.Category</span>
+                            <strong>@item.Name</strong>
+                            <small>@item.Manufacturer</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+else if (Model.ShowEmptyPrompt)
+{
+    <div class="notice-bar mb-4">
+        <strong>Session tracking active:</strong> Weapons you open will appear here as your recently viewed history during this session.
+    </div>
+}

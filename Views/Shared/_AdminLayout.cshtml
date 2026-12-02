@@ -1,0 +1,241 @@
+@inject ARMSGUARD.Services.IUserSessionService SessionService
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Dashboard";
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+    var pageSubtitle = ViewData["PageSubtitle"]?.ToString();
+    var sessionSnapshot = SessionService.GetAdminSessionSnapshot();
+    var displayEmail = User.Identity?.Name ?? "admin@armsguard.local";
+    var initials = string.IsNullOrWhiteSpace(displayEmail)
+        ? "AD"
+        : displayEmail[..Math.Min(2, displayEmail.Length)].ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle - ArmsGuard Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/adminlte/dist/css/adminlte.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary admin-body">
+    <div class="app-wrapper">
+        <!-- AdminLTE Header Navbar -->
+        <nav class="app-header navbar navbar-expand bg-body">
+            <div class="container-fluid">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Toggle navigation sidebar">
+                            <i class="bi bi-list"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Public Site</a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item d-none d-lg-block me-2">
+                        <form asp-controller="Admin" asp-action="Weapons" method="get" class="d-flex align-items-center">
+                            <div class="input-group input-group-sm">
+                                <input class="form-control" type="search" name="q" placeholder="Search weapons..." aria-label="Quick search weapons" />
+                                <button class="btn btn-outline-secondary" type="submit" aria-label="Search">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </li>
+
+                    <li class="nav-item d-none d-sm-block">
+                        <a class="nav-link" asp-controller="Admin" asp-action="Settings" title="Active ASP.NET Core Session">
+                            <span class="badge text-bg-light border text-dark">
+                                <i class="bi bi-activity text-success me-1"></i>
+                                Session: @sessionSnapshot.ActionsPerformed @(sessionSnapshot.ActionsPerformed == 1 ? "action" : "actions")
+                            </span>
+                        </a>
+                    </li>
+
+                    <!-- View Component: Live Pending Enquiries Notification Bell -->
+                    <vc:admin-notifications />
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-lte-toggle="fullscreen" aria-label="Toggle fullscreen">
+                            <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                            <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none;"></i>
+                        </a>
+                    </li>
+
+                    <!-- AdminLTE User Menu Dropdown -->
+                    <li class="nav-item dropdown user-menu">
+                        <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="ag-admin-avatar">@initials</span>
+                            <span class="d-none d-md-inline text-truncate" style="max-width: 170px;">@displayEmail</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                            <li class="user-header ag-user-header">
+                                <div class="ag-admin-avatar ag-admin-avatar-lg mb-2">@initials</div>
+                                <p class="mb-0">
+                                    @displayEmail
+                                    <small>Administrator &middot; ArmsGuard Console</small>
+                                </p>
+                            </li>
+                            <li class="user-body">
+                                <div class="row text-center small">
+                                    <div class="col-6">
+                                        <a asp-controller="Admin" asp-action="Settings">Session Info</a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a asp-controller="Home" asp-action="Index">Public Site</a>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="user-footer d-flex justify-content-between align-items-center">
+                                <a asp-controller="Admin" asp-action="Users" class="btn btn-default btn-flat btn-sm border">Users</a>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-outline-danger btn-flat btn-sm">Sign out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- AdminLTE Sidebar -->
+        <aside class="app-sidebar ag-sidebar shadow" data-bs-theme="dark">
+            <div class="sidebar-brand">
+                <a asp-controller="Admin" asp-action="Dashboard" class="brand-link">
+                    <span class="ag-brand-mark">A</span>
+                    <span class="brand-text fw-semibold">ARMS<span class="ag-gold">GUARD</span></span>
+                </a>
+            </div>
+
+            <div class="sidebar-wrapper">
+                <nav class="mt-2" aria-label="Administrator sections">
+                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu" data-accordion="false">
+                        <li class="nav-header">OVERVIEW</li>
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Dashboard" class="nav-link @(currentAction == "Dashboard" ? "active" : "")">
+                                <i class="nav-icon bi bi-speedometer2"></i>
+                                <p>Dashboard</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-header">MANAGEMENT SECTIONS</li>
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Weapons" class="nav-link @(currentAction == "Weapons" ? "active" : "")">
+                                <i class="nav-icon bi bi-shield-shaded"></i>
+                                <p>Weapon Management</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Catalog" class="nav-link @(currentAction == "Catalog" ? "active" : "")">
+                                <i class="nav-icon bi bi-grid-1x2-fill"></i>
+                                <p>Catalog Management</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Enquiries" class="nav-link @(currentAction == "Enquiries" ? "active" : "")">
+                                <i class="nav-icon bi bi-chat-left-text-fill"></i>
+                                <p>Marketplace Enquiries</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Applications" class="nav-link @(currentAction is "Applications" or "Licensing" ? "active" : "")">
+                                <i class="nav-icon bi bi-file-earmark-check-fill"></i>
+                                <p>Licensing Management</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Users" class="nav-link @(currentAction == "Users" ? "active" : "")">
+                                <i class="nav-icon bi bi-people-fill"></i>
+                                <p>User Management</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-header">SYSTEM &amp; CLOUD</li>
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Settings" class="nav-link @(currentAction == "Settings" ? "active" : "")">
+                                <i class="nav-icon bi bi-sliders"></i>
+                                <p>Session &amp; System</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Home" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-box-arrow-up-right"></i>
+                                <p>Public Website</p>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- AdminLTE Main Content -->
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row align-items-center g-2">
+                        <div class="col-sm-6">
+                            <h1 class="mb-0 fs-3 fw-semibold">@pageTitle</h1>
+                            @if (!string.IsNullOrWhiteSpace(pageSubtitle))
+                            {
+                                <p class="text-body-secondary small mb-0 mt-1">@pageSubtitle</p>
+                            }
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex flex-column align-items-sm-end gap-2">
+                                <ol class="breadcrumb mb-0">
+                                    <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Dashboard">Admin</a></li>
+                                    <li class="breadcrumb-item active" aria-current="page">@pageTitle</li>
+                                </ol>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @await RenderSectionAsync("HeaderActions", required: false)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-content">
+                <div class="container-fluid">
+                    @if (TempData["AdminMessage"] is string adminMessage)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="status">
+                            <i class="bi bi-check-circle-fill me-2"></i>@adminMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["AdminError"] is string adminError)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>@adminError
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+
+        <!-- AdminLTE Footer -->
+        <footer class="app-footer">
+            <div class="float-end d-none d-sm-inline small text-body-secondary">
+                ASP.NET Core 10 MVC &middot; Session: <code>@sessionSnapshot.SessionIdPreview</code>
+            </div>
+            <strong>&copy; @DateTime.Now.Year ArmsGuard Admin Console</strong> &middot; Powered by AdminLTE 4.
+        </footer>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/adminlte/dist/js/adminlte.min.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
